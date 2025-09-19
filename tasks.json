@@ -1,0 +1,100 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "NASM Build asm_io",
+            "type": "shell",
+            "command": "if not exist \"${fileDirname}\\asm_io.obj\" nasm -f win32 -I \"${fileDirname}\" \"${fileDirname}\\asm_io.asm\" -o \"${fileDirname}\\asm_io.obj\"",
+            "problemMatcher": [],
+            "group": "build",
+            "options": {
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": ["/d", "/c"]
+                }
+            }
+        },
+        {
+            "label": "NASM Build current ASM",
+            "type": "process",
+            "command": "nasm",
+            "args": [
+                "-f", "win32",
+                "-I", "${fileDirname}",
+                "${file}",
+                "-o", "${fileDirname}\\${fileBasenameNoExtension}.obj"
+            ],
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "GCC Build driver.c",
+            "type": "process",
+            "command": "C:\\mingw32\\bin\\gcc.exe",
+            "args": [
+                "-m32",
+                "-c",
+                "${fileDirname}\\driver.c",
+                "-o",
+                "${fileDirname}\\driver.obj"
+            ],
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "GCC Link All",
+            "type": "process",
+            "command": "C:\\mingw32\\bin\\gcc.exe",
+            "args": [
+                "-m32",
+                "${fileDirname}\\asm_io.obj",
+                "${fileDirname}\\${fileBasenameNoExtension}.obj",
+                "${fileDirname}\\driver.obj",
+                "-o",
+                "${fileDirname}\\${fileBasenameNoExtension}.exe",
+                "-lkernel32"
+            ],
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Run EXE in CMD",
+            "type": "shell",
+            "command": "start cmd.exe /K \"cd /d ${fileDirname} && ${fileBasenameNoExtension}.exe\"",      
+            "options":  {
+                "shell":    {
+                            "executable": "cmd.exe",
+                            "args": ["/d", "/c"]
+                            }
+                        },
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Run EXE in new CMD",
+            "type": "shell",
+            "command": "cmd.exe",
+            "args": [
+                "/c",
+                "start",
+                "cmd.exe",
+                "/k",
+                "cd /d \"${fileDirname}"
+            ],
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Build + Link + Run",
+            "dependsOn": [
+                "NASM Build asm_io if not",
+                "NASM Build current ASM",
+                "GCC Build driver.c",
+                "GCC Link All",
+                "Run EXE in CMD"
+            ],
+            "dependsOrder": "sequence",
+            "group": "build"
+        }
+    ]
+}
